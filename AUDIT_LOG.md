@@ -1,5 +1,12 @@
 # AUDIT LOG: Registro Universal de Decisiones y Eventos
 
+## [2026-11-17] - Atajo Ctrl+X e icono de ocultar
+
+- **Ctrl+X cierra Tagger**. Igual que Ctrl+S, se registra solo con el cursor encima; global rompería "Cortar" en todas las apps. Los dos atajos se gestionan en `sync_hotkeys()`.
+- **Icono de ocultar menú**: Heroicons "eye-slash" en lugar del chevron.
+- **Verificación**: compila sin advertencias. Atajos pendientes de prueba manual.
+
+---
 ## [2026-11-17] - Personalización: fuentes, opacidad, tamaño, ancho dinámico y modo compacto
 
 - **Modo compacto**: botón "ocultar menú" deja solo el texto. Se restaura con Ctrl+S. **Decisión**: el atajo se registra solo con el cursor sobre la etiqueta; un Ctrl+S global rompería "Guardar" en todas las apps.

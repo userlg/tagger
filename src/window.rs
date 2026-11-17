@@ -40,10 +40,14 @@ const TOPMOST_REFRESH: Duration = Duration::from_secs(2);
 const CF_UNICODETEXT: u32 = 13;
 const MAX_TEXT_CHARS: usize = 60;
 
-/// Ctrl+S brings the menu back from compact mode. It is registered only while the
-/// cursor is over the label, so Ctrl+S keeps meaning "Save" in every other app.
+/// Shortcuts are registered only while the cursor is over the label, so Ctrl+S and
+/// Ctrl+X keep meaning "Save" and "Cut" in every other app.
+/// Ctrl+S brings the menu back from compact mode.
 const EXPAND_HOTKEY_ID: i32 = 1;
 const EXPAND_HOTKEY_KEY: u32 = b'S' as u32;
+/// Ctrl+X closes Tagger.
+const CLOSE_HOTKEY_ID: i32 = 2;
+const CLOSE_HOTKEY_KEY: u32 = b'X' as u32;
 
 /// The opacity button steps down by this much and wraps from 0 back to 100.
 const OPACITY_BUTTON_STEP: u8 = 25;
@@ -210,6 +214,7 @@ struct App {
     hover: Option<Hit>,
     inside: bool,
     expand_hotkey_registered: bool,
+    close_hotkey_registered: bool,
 }
 
 impl App {
@@ -232,6 +237,7 @@ impl App {
             hover: None,
             inside: false,
             expand_hotkey_registered: false,
+            close_hotkey_registered: false,
         }
     }
 
@@ -469,23 +475,18 @@ impl App {
         self.hover = None;
         self.settings.compact = compact;
         // Collapsing happens with the cursor on the label, so Ctrl+S must work right away.
-        self.set_expand_hotkey(compact && self.inside);
+        self.sync_hotkeys();
         settings::save(&self.settings);
         self.refresh();
     }
 
-    fn set_expand_hotkey(&mut self, enabled: bool) {
-        if enabled == self.expand_hotkey_registered {
-            return;
-        }
-        unsafe {
-            self.expand_hotkey_registered = if enabled {
-                RegisterHotKey(self.window, EXPAND_HOTKEY_ID, MOD_CONTROL | MOD_NOREPEAT, EXPAND_HOTKEY_KEY) != 0
-            } else {
-                UnregisterHotKey(self.window, EXPAND_HOTKEY_ID);
-                false
-            };
-        }
+    /// Registers the hover-only shortcuts that apply right now and releases the rest.
+    fn sync_hotkeys(&mut self) {
+        let window = self.window;
+        let expand_wanted = self.inside && self.settings.compact;
+        let close_wanted = self.inside;
+        set_hotkey(window, &mut self.expand_hotkey_registered, expand_wanted, EXPAND_HOTKEY_ID, EXPAND_HOTKEY_KEY);
+        set_hotkey(window, &mut self.close_hotkey_registered, close_wanted, CLOSE_HOTKEY_ID, CLOSE_HOTKEY_KEY);
     }
 
     // ---- Mouse ----
@@ -499,14 +500,14 @@ impl App {
             dwHoverTime: 0,
         };
         unsafe { TrackMouseEvent(&mut track) };
-        self.set_expand_hotkey(self.settings.compact);
+        self.sync_hotkeys();
         self.render();
     }
 
     fn on_mouse_leave(&mut self) {
         self.inside = false;
         self.hover = None;
-        self.set_expand_hotkey(false);
+        self.sync_hotkeys();
         self.render();
     }
 
@@ -675,6 +676,10 @@ unsafe extern "system" fn window_proc(
             }
         }
 
+        WM_HOTKEY if wparam == CLOSE_HOTKEY_ID as usize => {
+            PostMessageW(window, WM_CLOSE, 0, 0);
+        }
+
         WM_CHAR if app.is_editing => {
             app.on_edit_char(char::from_u32(wparam as u32).unwrap_or('\0'));
         }
@@ -701,7 +706,8 @@ unsafe extern "system" fn window_proc(
         }
 
         WM_DESTROY => {
-            app.set_expand_hotkey(false);
+            app.inside = false;
+            app.sync_hotkeys();
             KillTimer(window, TIMER_ID);
             settings::save(&app.settings);
             PostQuitMessage(0);
@@ -710,6 +716,21 @@ unsafe extern "system" fn window_proc(
         _ => return DefWindowProcW(window, message, wparam, lparam),
     }
     0
+}
+
+/// Registers or releases one Ctrl+<key> shortcut, keeping `registered` in sync.
+fn set_hotkey(window: HWND, registered: &mut bool, wanted: bool, id: i32, key: u32) {
+    if wanted == *registered {
+        return;
+    }
+    unsafe {
+        *registered = if wanted {
+            RegisterHotKey(window, id, MOD_CONTROL | MOD_NOREPEAT, key) != 0
+        } else {
+            UnregisterHotKey(window, id);
+            false
+        };
+    }
 }
 
 /// Mouse messages carry client coordinates packed in `lparam`.

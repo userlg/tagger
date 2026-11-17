@@ -26,6 +26,7 @@
   - Rueda del ratón: opacidad del fondo ±10 %. Ctrl+rueda: tamaño de letra ±2 px (12–48).
   - Ancho dinámico: la etiqueta se ajusta al ancho del texto (crece/encoge desde su centro); la altura sigue al tamaño de letra.
   - Modo compacto (botón ocultar menú): solo el texto, todo el cuerpo arrastrable. Vuelve con Ctrl+S, que solo se registra mientras el cursor está encima para no robar "Guardar" a otras apps.
+  - Ctrl+X cierra Tagger, también solo con el cursor encima (no roba "Cortar").
   - Hover: asa de color arriba, cursor de mover / texto / mano según zona, y el fondo reaparece al 40 % mínimo si está muy transparente.
   - Persistencia de texto y preferencias del usuario en `%LOCALAPPDATA%\Tagger\settings.conf` (formato `clave=valor`).
   - Instancia única controlada vía Mutex Win32 (`Local\KikeTagger`).
