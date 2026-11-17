@@ -1,5 +1,56 @@
 # AUDIT LOG: Registro Universal de Decisiones y Eventos
 
+## [2026-11-17] - Personalización: fuentes, opacidad, tamaño, ancho dinámico y modo compacto
+
+- **Modo compacto**: botón "ocultar menú" deja solo el texto. Se restaura con Ctrl+S. **Decisión**: el atajo se registra solo con el cursor sobre la etiqueta; un Ctrl+S global rompería "Guardar" en todas las apps.
+- **Hover de arrastre**: los tres puntos superiores pasan a un asa de color; cursor SIZEALL en zonas arrastrables, IBEAM en el texto, HAND en botones.
+- **Fuentes**: `src/fonts.rs` con lista ordenada; el botón cicla entre las instaladas y se guarda por nombre (`font=`).
+- **Opacidad**: solo del fondo (el texto siempre nítido); botón en pasos de 25 %, rueda en pasos de 10 %. Al pasar el cursor el fondo sube al 40 % mínimo para poder encontrarla.
+- **Tamaño de letra**: botón cicla 16/20/24/32/40; Ctrl+rueda ±2 px entre 12 y 48. La altura de la etiqueta se escala con la letra.
+- **Ancho dinámico**: la ventana mide el texto y se ajusta (mín. la fila de botones, o 72 px en compacto; máx. 640 px). Crece desde el centro. Solo se reduce la letra si se alcanza el máximo.
+- **Verificación**: compila sin advertencias; arranque probado (6,9 MB RAM), cierre con `tagger off` y persistencia de ajustes OK. Interacción visual pendiente de prueba manual.
+
+---
+## [2026-11-17] - Fase 2: Revisión del contexto contra el código y correcciones
+
+### 1. Discrepancias encontradas y resueltas
+- **Coordenadas del ratón**: `WM_MOUSEMOVE` y `WM_LBUTTONDOWN` aplicaban `ScreenToClient` a coordenadas que ya son de cliente; todo clic caía en "arrastrar" y no se podía editar ni usar botones. Ahora se usan tal cual (igual que `cron`).
+- **Foco de teclado**: con `WS_EX_NOACTIVATE` la ventana podía no recibir teclas. Se quita el estilo al entrar en edición y se restaura al salir.
+- **Guardado de posición**: se escribía a disco en cada `WM_MOVE` (cada píxel del arrastre). Ahora se guarda una vez en `WM_EXITSIZEMOVE`.
+- **Cursor de texto**: los caracteres sin glifo se saltaban y descuadraban el cursor. Ahora usan `.notdef`.
+- **Portapapeles**: la búsqueda del cero final no tenía límite; se acota con `GlobalSize`.
+- **Documentación**: el contexto decía `settings.json` y mutex `Local\TaggerSingleInstance`; el código usa `settings.conf` y `Local\KikeTagger`. Se alinea el documento con el código.
+
+### 2. Tipografía
+- **Decisión**: Montserrat variable a peso 600 (SemiBold), leída de `%LOCALAPPDATA%\Microsoft\Windows\Fonts`. Respaldo: Segoe UI Semibold.
+- **Por qué no embebida**: mantiene el binario pequeño y evita redistribuir la fuente con su licencia OFL. Embeberla con `include_bytes!` sigue siendo una opción si se quiere el mismo aspecto en otros equipos.
+
+### 3. Skills
+- `modern-web-guidance` no aplica: Tagger es Win32 nativo sin HTML/CSS/JS. Se usó `rust-pro` para revisar unsafe/FFI.
+
+---
+## [2026-11-15] - Hito: Confirmación Oficial del Nombre "Tagger" y Transición a Fase 1
+
+### 1. Decisión de Identidad
+- **Nombre Seleccionado**: **Tagger**.
+- **Justificación**: Representa con exactitud y concisión la función del producto: etiquetar, colocar *tags*, notas de foco o recordatorios visibles en cualquier espacio del escritorio mientras se trabaja.
+- **Ruta de Trabajo Definitiva**: `D:\Projects\RUST\Tagger`.
+
+### 2. Actualización de Contexto y Alcance Técnico
+- **Transición de Fase**: Se cierra Fase 0 (Naming & Discovery) y se apertura **Fase 1 (Inicialización de Crate y Arquitectura Base)**.
+- **Diferenciación Técnica vs. `cron`**:
+  - Mientras `cron` renderiza números pre-renderizados en un loop de cronómetro de alta frecuencia, **Tagger** requiere:
+    1. Renderizado de cadenas de texto arbitrarias (glifos dinámicos en tiempo de ejecución con `ttf-parser`).
+    2. Manejo de estado de edición (`is_editing`, `cursor_pos`, `blink_timer`).
+    3. Captura de eventos de teclado Win32 (`WM_CHAR`, `WM_KEYDOWN` para Backspace, Enter, Esc, Ctrl+V, flechas).
+    4. Persistencia del contenido del tag en disco (`%LOCALAPPDATA%\Tagger\settings.json`) para restaurarlo en cada inicio.
+- **Reglas Aplicadas**:
+  - `optimizador-prompts-maestro`: Estructuración C-O-R-E para la fase de implementación.
+  - `rust-performance-expert`: `Cargo.toml` con LTO agresivo, strip de símbolos, panic abort y bajo footprint en memoria (< 10 MB RAM).
+  - `design-engineering-apple-hig`: Microinteracciones visuales fluidas, paletas con alto contraste y curvatura squircle.
+
+---
+
 ## [2026-11-15] - Hito Inicial: Análisis de Video de Instrucciones y Auditoría de `cron`
 
 ### 1. Instrucciones del Usuario (Video OBS `d:\OBS\2026-11-15_11-39-48.mkv`)
