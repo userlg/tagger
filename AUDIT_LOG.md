@@ -1,5 +1,14 @@
 # AUDIT LOG: Registro Universal de Decisiones y Eventos
 
+## [2026-11-17] - Icono de la aplicación
+
+- **Diseño**: etiqueta naranja (degradado de la paleta por defecto) con agujero y una "T" cursiva marfil (#FFF3DF, Georgia Bold Italic) con sombra sutil, sobre cuadrado redondeado oscuro. A 16 px se omite el agujero para que la letra respire.
+- **Consulta a Codex CLI** (`codex exec` solo lectura): recomendó serif cursiva caligráfica (Georgia Bold Italic por legibilidad frente a Segoe Script/Gabriola), marfil sobre naranja, letra al 45–55 % del alto de la etiqueta, centrada algo a la derecha, sin rotar, sombra sutil y quitar el agujero en tamaños pequeños. Se aplicó todo.
+- **Generación**: `examples/make_icon.rs` dibuja con tiny-skia y escribe `assets/tagger.ico` con 7 tamaños (16–256) en PNG. Se ejecuta a mano solo si cambia el diseño.
+- **Incrustación**: `build.rs` + `assets/tagger.rc` con `embed-resource` (dependencia solo de build). Si no hay compilador de recursos, la build sigue sin icono.
+- **Verificación**: icono extraído del exe compilado; el binario pasa de ~647 KB a ~685 KB.
+
+---
 ## [2026-11-17] - Atajo Ctrl+X e icono de ocultar
 
 - **Ctrl+X cierra Tagger**. Igual que Ctrl+S, se registra solo con el cursor encima; global rompería "Cortar" en todas las apps. Los dos atajos se gestionan en `sync_hotkeys()`.

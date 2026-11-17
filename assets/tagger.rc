@@ -1,0 +1,2 @@
+// Windows resources embedded by build.rs. The first icon is the one Explorer shows for tagger.exe.
+1 ICON "tagger.ico"

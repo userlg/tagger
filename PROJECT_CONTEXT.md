@@ -31,6 +31,7 @@
   - Persistencia de texto y preferencias del usuario en `%LOCALAPPDATA%\Tagger\settings.conf` (formato `clave=valor`).
   - Instancia única controlada vía Mutex Win32 (`Local\KikeTagger`).
   - Control por CLI (`tagger off` para cierre remoto desde terminal).
+- **Icono de la app**: `assets/tagger.ico` (etiqueta naranja con "T" cursiva Georgia Bold Italic sobre cuadrado oscuro), generado con `cargo run --example make_icon` e incrustado en `tagger.exe` por `build.rs` (`embed-resource`, solo en compilación, usa `rc.exe` del Windows SDK).
 
 ## 3. Estado Actual del Proyecto
 - **Fase**: Fase 2 - Núcleo implementado; validación de uso en vivo.
