@@ -44,4 +44,4 @@
   - [x] Corrección de entrada de ratón, foco de teclado al editar, guardado de posición y lectura segura del portapapeles (2026-11-17).
 - **Próximos Hitos**:
   1. Prueba en vivo: editar, pegar, cambiar paleta, arrastrar, `tagger off`.
-  2. README con capturas, como en `cron`.
+  2. (Hecho 2026-12-15) README EN/ES con capturas generadas por `examples/gallery.rs` y licencia MIT.

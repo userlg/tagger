@@ -1,5 +1,13 @@
 # AUDIT LOG: Registro Universal de Decisiones y Eventos
 
+## [2026-12-15] - README con capturas, SEO y licencia MIT
+
+- **README.md (EN) y README.es.md (ES)** con la misma estructura que `cron`: qué es, funciones, uso, atajos, colores, fuentes, transparencia, instalación, cómo funciona, FAQ, limitaciones y palabras clave orientadas a búsquedas ("sticky note always on top", "text overlay", "floating note").
+- **Capturas**: `examples/gallery.rs` usa el renderer real (`#[path]` a los módulos de `src/`) sobre fondos de degradado sintéticos, sin el escritorio del usuario. Genera `docs/hero.png`, `colors.png`, `fonts.png`, `opacity.png` y `width.png`.
+- **Fuentes no incluidas en Windows** (Montserrat, Poppins, Inter Tight, Roboto, Space Mono) se documentan como "si están instaladas".
+- **LICENSE**: MIT, mismo titular que `cron`.
+
+---
 ## [2026-11-17] - Icono de la aplicación
 
 - **Diseño**: etiqueta naranja (degradado de la paleta por defecto) con agujero y una "T" cursiva marfil (#FFF3DF, Georgia Bold Italic) con sombra sutil, sobre cuadrado redondeado oscuro. A 16 px se omite el agujero para que la letra respire.
